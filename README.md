@@ -87,17 +87,17 @@ The staging notebooks run inside the SLEEPYLAND Docker environment ([download an
 **1. Signal preparation.** The raw EDF is cleaned before it is passed to SLEEPYLAND:
  
 * samples at the amplifier limit (±187.5 mV) are detected and replaced by linear interpolation (*de-saturation*),
-* band-pass filter 0.3–35 Hz (zero-phase FIR) to remove the large DC drift of the device,
+* band-pass filter 0.3–35 Hz,
 * resampling to 128 Hz,
 * clipping of outliers at ±20 × IQR,
-* channel relabeling for SLEEPYLAND (the frontal EEG is passed under a central EEG label, since the YASA implementation inside the container only accepts central derivations).
+* channel relabelling for SLEEPYLAND (the frontal EEG is passed under a central EEG label, since the YASA implementation inside the container only accepts central derivations).
 The number of interpolated samples and clipped values is recorded for every night.
  
-**2. Scoring with two EOG channels.** Every night is scored twice, once with EOG1 and once with EOG2, with all models. The two runs are **averaged per night** (mean of the per-night metrics, not an ensemble of the predictions) and the average is used for all further analyses. To keep SLEEPYLAND stable, each EOG run is split into two cells with half of the nights each. All results are stored per night and run, so runs can be resumed or averaged later.
+**2. Scoring with two EOG channels.** Every night is scored twice, once with EOG1 and once with EOG2, with all models. The two runs are averaged per night (mean of the per-night metrics, not an ensemble of the predictions) and the average is used for all further analyses. To keep SLEEPYLAND stable, each EOG run is split into two cells with half of the nights each. All results are stored per night and run, so runs can be resumed or averaged later.
  
 **3. Comparison with manual scoring.** Manually scored hypnograms (AASM or R&K labels; stage 4 is counted as N3; unscored epochs are excluded) are compared epoch by epoch with each model: accuracy, Cohen's κ, macro-F1, F1 per stage, confusion matrices, sleep statistics and agreement between models. Results are summarised across nights in one report.
  
-**4. Non-inferiority test.** For each model, the per-night accuracy is tested against a threshold of 0.77 (human inter-scorer reference 0.82 minus a margin of 5 percentage points; one-sided, α = 0.05). The test is chosen per model with the Shapiro-Wilk test on the per-night accuracies: **one-sample t-test** if normality is not rejected, otherwise the **Wilcoxon signed-rank test**. Because several models are tested, p-values are adjusted with the **Holm step-down procedure** across models. The night is the unit of analysis.
+**4. Non-inferiority test.** For each model, the per-night accuracy is tested against a threshold of 0.77 (human inter-scorer reference 0.82 minus a margin of 5 percentage points; one-sided, α = 0.05). The test is chosen per model with the Shapiro-Wilk test on the per-night accuracies: one-sided t-test if normality is not rejected, otherwise the Wilcoxon signed-rank test. Because several models are tested, p-values are adjusted with the Holm step-down procedure across models.
 
 
 ## Repository Contents
